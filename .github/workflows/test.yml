@@ -16,6 +16,19 @@ on:
         type: string
         default: ''
 
+      artifact-path:
+        description: Files or directories to upload after the tests run, even when they fail (for example, Playwright reports and traces). Leave empty to skip uploading.
+        type: string
+        default: ''
+
+      artifact-name:
+        type: string
+        default: test-artifacts
+
+      artifact-retention-days:
+        type: number
+        default: 7
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -36,3 +49,12 @@ jobs:
 
       - name: Run tests
         run: ${{ inputs.test }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
+          retention-days: ${{ inputs.artifact-retention-days }}
+          if-no-files-found: ignore
+        if: ${{ !cancelled() && inputs.artifact-path }}
